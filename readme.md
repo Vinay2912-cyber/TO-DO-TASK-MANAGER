@@ -42,3 +42,39 @@ git clone https://github.com/YOUR-USERNAME/Pro-ToDo-Manager.git
 cd Pro-ToDo-Manager
 pip install -r requirements.txt
 python app.py
+
+
+📊 Dashboard Analytics
+
+Completion % tracker
+
+Task distribution by priority
+
+Created tasks (last 14 days line chart)
+
+Real-time summary widgets
+
+🧾 Export Options
+
+Export CSV from navbar
+
+Export PDF snapshot of the dashboard or task list
+
+🌙 Dark Mode
+
+Switch instantly using the top-right toggle — saved automatically in your browser.
+
+🚀 Future Upgrades
+
+ Edit Task Modal
+
+ Multi-user Login with Flask-Login
+
+ Email reminders (Flask-Mail)
+
+ Drag-drop reorder saved in DB
+
+👨‍💻 Developer
+
+Vinay Rai
+📍 MCA — Cloud Computing & DevOps
