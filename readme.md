@@ -1,4 +1,4 @@
-# 🗂️ Pro To-Do Manager
+# 🗂️ To-Do Task Manager
 
 A **premium-grade Flask web app** built to manage tasks like a professional — featuring a clean gradient UI, analytics dashboard, CSV/PDF export, dark mode, and drag-and-drop task management.
 
