@@ -1,0 +1,155 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card p-3 shadow-sm" data-aos="fade-up">
+      <!-- Add / Quick actions -->
+      <div class="d-flex gap-2 mb-3 align-items-center">
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addModal"><i class="bi bi-plus-lg"></i> Add Task</button>
+        <div class="ms-auto d-flex gap-2">
+          <input id="searchInput" class="form-control form-control-sm" style="width:220px" placeholder="Search tasks...">
+          <select id="filterPriority" class="form-select form-select-sm" style="width:140px">
+            <option value="">All priorities</option>
+            <option>High</option><option>Medium</option><option>Low</option>
+          </select>
+          <select id="filterStatus" class="form-select form-select-sm" style="width:140px">
+            <option value="">All status</option>
+            <option>Pending</option><option>Done</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Kanban-style three columns (Pending / In Progress / Done) -->
+      <div class="d-flex gap-3">
+        <div class="w-50">
+          <h6 class="mb-2">Tasks</h6>
+          <div id="taskList" class="list-group list-group-flush draggable-area" style="min-height:200px;">
+            {% for t in tasks %}
+            <div class="list-group-item task-card mb-2" data-id="{{ t.id }}" data-priority="{{ t.priority }}" data-status="{{ t.status }}">
+              <div class="d-flex align-items-start gap-2">
+                <div class="flex-grow-1">
+                  <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                      <strong>{{ t.task }}</strong>
+                      <div class="small text-muted mt-1">{{ t.category }} • {{ t.created_at[:16] }}</div>
+                    </div>
+                    <div class="text-end">
+                      {% if t.priority=='High' %}
+                        <span class="badge bg-danger">High</span>
+                      {% elif t.priority=='Medium' %}
+                        <span class="badge bg-warning text-dark">Medium</span>
+                      {% else %}
+                        <span class="badge bg-success">Low</span>
+                      {% endif %}
+                    </div>
+                  </div>
+                  <div class="mt-2 d-flex gap-2">
+                    {% if t.status != 'Done' %}
+                    <a href="{{ url_for('done', task_id=t.id) }}" class="btn btn-sm btn-success">Mark Done</a>
+                    {% endif %}
+                    <a href="{{ url_for('delete', task_id=t.id) }}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this task?')">Delete</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+            {% else %}
+            <div class="text-center py-5 text-muted">No tasks yet — create your first task</div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="w-50">
+          <div class="card p-3 mb-3">
+            <h6 class="mb-2">Overview</h6>
+            <div class="d-flex gap-3">
+              <div class="flex-fill text-center">
+                <h4 class="mb-1">{{ total }}</h4>
+                <div class="small text-muted">Total tasks</div>
+              </div>
+              <div class="flex-fill text-center">
+                <h4 class="mb-1">{{ done_count }}</h4>
+                <div class="small text-muted">Completed</div>
+              </div>
+              <div class="flex-fill text-center">
+                <h4 class="mb-1">{{ percent }}%</h4>
+                <div class="small text-muted">Completion</div>
+              </div>
+            </div>
+            <div class="progress mt-3" style="height:10px;">
+              <div class="progress-bar bg-success" style="width: {{ percent }}%"></div>
+            </div>
+            <div class="mt-3 d-flex gap-2">
+              <button id="exportPdfSmall" class="btn btn-outline-primary btn-sm"><i class="bi bi-printer"></i> Save Snapshot</button>
+              <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('dashboard') }}"><i class="bi bi-graph-up"></i> View Dashboard</a>
+            </div>
+          </div>
+
+          <div class="card p-3 shadow-sm">
+            <h6 class="mb-2">Quick Filters</h6>
+            <div class="d-flex gap-2 flex-wrap">
+              <button class="btn btn-sm btn-light quick-filter" data-priority="High">High Priority</button>
+              <button class="btn btn-sm btn-light quick-filter" data-priority="Medium">Medium</button>
+              <button class="btn btn-sm btn-light quick-filter" data-status="Done">Completed</button>
+              <button class="btn btn-sm btn-light" id="clearFilters">Clear</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Right column: small calendar + recent activity -->
+  <div class="col-lg-4">
+    <div class="card p-3 shadow-sm" data-aos="fade-left">
+      <h6>Calendar</h6>
+      <input type="date" id="miniDate" class="form-control mb-3">
+      <h6>Recent</h6>
+      <ul class="list-group list-group-flush">
+        {% for t in tasks[:5] %}
+          <li class="list-group-item small">{{ t.created_at[:16] }} — {{ t.task|truncate(40) }}</li>
+        {% else %}
+          <li class="list-group-item small text-muted">No recent tasks</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="card p-3 mt-3 shadow-sm" data-aos="fade-left">
+      <h6>Tips</h6>
+      <ul class="small">
+        <li>Use categories to group tasks (Work, Study, Personal).</li>
+        <li>Drag & drop tasks (future upgrade) to reorder.</li>
+        <li>Use Export to CSV/PDF for reports.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- Add Task Modal -->
+<div class="modal fade" id="addModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <form action="{{ url_for('add') }}" method="post">
+        <div class="modal-header">
+          <h5 class="modal-title">Add New Task</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-md-12"><input name="task" class="form-control form-control-lg" placeholder="What do you want to do?" required></div>
+            <div class="col-md-4"><select name="priority" class="form-select"><option>Low</option><option selected>Medium</option><option>High</option></select></div>
+            <div class="col-md-4"><input name="category" class="form-control" placeholder="Category (e.g. Work)"></div>
+            <div class="col-md-4"><input name="deadline" type="date" class="form-control"></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-bs-dismiss="modal" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit">Add Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

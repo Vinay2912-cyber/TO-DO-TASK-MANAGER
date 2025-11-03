@@ -1,0 +1,66 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-md-4">
+    <div class="card p-3 shadow-sm">
+      <h6>Summary</h6>
+      <div class="display-6">{{ total }}</div>
+      <div class="small text-muted">Total tasks</div>
+      <hr>
+      <div class="mb-2">Completed <strong>{{ done_count }}</strong></div>
+      <div class="mb-2">Completion <strong>{{ percent }}%</strong></div>
+    </div>
+  </div>
+
+  <div class="col-md-8">
+    <div class="card p-3 shadow-sm">
+      <h6>Analytics</h6>
+      <div class="row">
+        <div class="col-md-6"><canvas id="statusChart" height="180"></canvas></div>
+        <div class="col-md-6"><canvas id="priorityChart" height="180"></canvas></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card p-3 mt-4 shadow-sm">
+  <h6>Tasks created (last 14 days)</h6>
+  <canvas id="daysChart" height="100"></canvas>
+</div>
+
+<script>
+async function loadStats() {
+  const res = await fetch('/api/stats');
+  const data = await res.json();
+
+  // status pie
+  const ctx1 = document.getElementById('statusChart').getContext('2d');
+  new Chart(ctx1, {
+    type: 'doughnut',
+    data: {
+      labels: Object.keys(data.status_counts),
+      datasets: [{ data: Object.values(data.status_counts), backgroundColor: ['#198754','#ffc107','#6c757d'] }]
+    }
+  });
+
+  // priority bar with gradient
+  const ctx2 = document.getElementById('priorityChart').getContext('2d');
+  const grad = ctx2.createLinearGradient(0,0,0,180);
+  grad.addColorStop(0,'#ff9a9e'); grad.addColorStop(1,'#fad0c4');
+  new Chart(ctx2, {
+    type: 'bar',
+    data: { labels: Object.keys(data.priority_counts), datasets: [{ label:'Tasks', data: Object.values(data.priority_counts), backgroundColor: grad }]},
+    options: { scales: { y:{ beginAtZero:true } } }
+  });
+
+  // days line
+  const ctx3 = document.getElementById('daysChart').getContext('2d');
+  new Chart(ctx3, {
+    type: 'line',
+    data: { labels: data.days, datasets: [{ label:'Created', data: data.day_counts, fill:true, backgroundColor:'rgba(13,110,253,0.08)', borderColor:'#0d6efd' }] }
+  });
+}
+
+loadStats();
+</script>
+{% endblock %}

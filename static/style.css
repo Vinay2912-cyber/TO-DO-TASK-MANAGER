@@ -1,0 +1,41 @@
+:root{
+  --bg: #0f1724;
+  --card: #0b1220;
+  --soft: #f5f7fb;
+  --accent1: #6a11cb;
+  --accent2: #2575fc;
+}
+
+/* Light gradient navbar */
+.nav-gradient {
+  background: linear-gradient(90deg, #2575fc, #6a11cb);
+}
+.navbar-brand { font-weight:700; font-family: "Inter", sans-serif; }
+
+/* body (light by default) */
+body {
+  font-family: "Inter", sans-serif;
+  background: linear-gradient(180deg,#f4f7fb,#eef3ff);
+  color: #0b1220;
+}
+.container { max-width:1100px; }
+
+/* cards */
+.card { border-radius:14px; border:0; box-shadow: 0 10px 30px rgba(16,24,40,0.06); }
+
+/* task cards */
+.task-card { border-radius:10px; transition: transform .12s ease, box-shadow .12s ease; }
+.task-card:hover { transform: translateY(-6px); box-shadow: 0 18px 40px rgba(16,24,40,0.08); }
+
+/* badges */
+.badge { font-weight:600; }
+
+/* modal */
+.modal-content { border-radius:12px; }
+
+/* dark theme toggle (applied by .dark on body) */
+body.dark {
+  background: linear-gradient(180deg,#071024,#08122a);
+  color: var(--soft);
+}
+body.dark .card { background: #07122a; color: var(--soft); box-shadow: 0 8px 30px rgba(0,0,0,0.5); }
